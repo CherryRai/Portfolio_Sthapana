@@ -50,6 +50,7 @@ const RED = {
   motion: { dx: -.023, dy: -.059, gap: .178 },
   video:  { dx: -.025, dy: -.058, gap: .181 },
   art:    { dx: -.029, dy: -.062, gap: .181 },
+  posters:{ dx: -.025, dy: -.06,  gap: .181 },
   skills: { dx: -.025, dy:  .041, gap: -.037 },
   bring:  { dx: -.025, dy:  .041, gap: -.036 }
 };
@@ -62,6 +63,7 @@ function folderKind(f) {
   if (f.querySelector('.g-2')) return 'motion';
   if (f.querySelector('.g-1')) return 'video';
   if (f.querySelector('.g-3')) return 'art';
+  if (f.querySelector('.g-post')) return 'posters';
   if (f.querySelector('.tools')) return 'skills';
   return 'bring';
 }
@@ -109,4 +111,38 @@ document.querySelectorAll('.g-gd > *, .g-2 > *, .g-1 > *, .g-3 > *').forEach(el 
   h.className = 'hov';
   h.textContent = el.dataset.desc || 'Description goes here';
   el.append(h);
+});
+
+// Poster stack: click the top poster to bring the next one
+document.querySelectorAll('.poster-stack').forEach(stack => {
+  const cards = [...stack.children];
+  const count = stack.parentElement.querySelector('.poster-count');
+  let order = cards.map((_, i) => i);
+  let busy = false;
+
+  const render = () => {
+    order.forEach((ci, pos) => {
+      cards[ci].style.setProperty('--p', Math.min(pos, 2));
+      cards[ci].classList.toggle('hide', pos > 2);
+    });
+    count.textContent = (order[0] + 1) + ' / ' + cards.length;
+  };
+
+  stack.addEventListener('click', () => {
+    if (busy) return;
+    busy = true;
+    const top = cards[order[0]];
+    top.classList.add('out');
+    setTimeout(() => {
+      order.push(order.shift());      // top poster goes to the back
+      top.style.transition = 'none';
+      top.classList.remove('out');
+      render();
+      void top.offsetWidth;
+      top.style.transition = '';
+      busy = false;
+    }, 450);
+  });
+
+  render();
 });

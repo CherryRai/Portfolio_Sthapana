@@ -320,3 +320,31 @@ a:hover { text-decoration: underline; }
   width: 35%;
   height: auto;
 }
+/* ===== Poster stack ===== */
+.folder:has(.g-post) .folder-tab { left: calc(var(--W) * .05); top: calc(var(--W) * .02); }
+
+.g-post {
+  padding: 0 calc(var(--W) * .22);
+  margin: calc(var(--W) * .2) 0 calc(var(--W) * .1);
+  text-align: center;
+}
+.poster-stack {
+  position: relative; width: 100%;
+  aspect-ratio: 4 / 5;               /* same shape as 2000 x 2500 */
+  cursor: pointer; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.poster-stack img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; background: var(--grey);
+  z-index: calc(20 - var(--p, 0));
+  transform: translate(calc(var(--p, 0) * 4%), calc(var(--p, 0) * 4%));
+  transition: transform .45s ease, opacity .45s ease;
+}
+.poster-stack img.hide { opacity: 0; }
+.poster-stack img.out {
+  z-index: 30; opacity: 0;
+  transform: translateX(-120%) rotate(-8deg);
+}
+.poster-count { margin: calc(var(--W) * .12) 0 0; font-size: calc(var(--W) * .035); }
+.poster-hint  { margin: 0; font-size: calc(var(--W) * .024); }
